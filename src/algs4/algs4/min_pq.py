@@ -13,7 +13,7 @@ class MinPQ:
     def del_min(self, ):
         m = self.pq[0]
         self.pq[0], self.pq[-1] = self.pq[-1], self.pq[0]
-        self.pq = self.pq[:-1]
+        self.pq.pop()
         self.sink(0)
         return m
 
