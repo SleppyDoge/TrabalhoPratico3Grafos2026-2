@@ -63,7 +63,8 @@ class Solve:
                     - Indice 1: Vertice de entrada da aresta
                     - Indice 2: Preço da aresta
         """
-        ...
+        lines = text.split("\n") # Quebra de linhas
+        n, m, k = [int(vlines[0].split(" ")
 
     def parse_exit(self, saida: list[int]) -> str:
         """Funcao que converte os resultados para o texto a ser imprimido, sem \\n
