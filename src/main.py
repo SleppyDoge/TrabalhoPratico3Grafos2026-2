@@ -1,55 +1,28 @@
-""" "
-Para funcionar, deve-se seguir a seguinte estrutura:
-1. Criar o grafo
-2. Adicionar as arestas
-3. Criar estruturas de count, fila de prioridade (vertice.to, custoAcumulado)
-4. Rodar com a seguinte ordem:
-    1. Adicionar o vertice 1 na fila com custo 0
-    2. Enquanto o count do ultimo for menor que k e (ainda existir elementos na fila?):
-        - Pegar elemento da fila
-        - Para cada aresta que sai dele:
-            - aumentar o count do vertice que chega em 1
-            se nao for a ultima:
-            - adiciona o vertice com custo acumulado na fila
-            se for:
-            - adicionar o custo a uma lista de resultados
-"""
+import sys
+from pathlib import Path
 
-from typing import Protocol
+sys.path.insert(0, str(Path(__file__).resolve().parent / "algs4"))
 
-
-# Essas classes de protocolo é apenas para dizer que o que estiver no lugar tem de ter o método definido:
-class Graph(Protocol):
-    def solve(self) -> None: ...
-    def get_result_values(self) -> list[int]: ...
+from algs4.edge_weighted_digraph import EdgeWeightedDigraph
+from algs4.directed_edge import DirectedEdge
+from algs4.dijkstra_sp import DijkstraSP
 
 
 class Solve:
-    def solve(self, entrada: str) -> str:
-        """Função principal que resolve o problema, recebendo entrada e entregando saida
-        Args:
-            entrada (str): O texto que será recebido pelo terminal
-
-        Returns:
-            str: O valor que deve ser impresso no terminal para resolver a questão
-        """
+    def solve(self, entrada):
         n, m, k, arestas = self.parse_entry(entrada)
-        grafo = self.build_graph(n, k, arestas)
-        grafo.solve()
-        resultado = grafo.get_result_values()
-        return self.parse_exit(resultado)
+        grafo = self.build_graph(n, arestas)
 
-    def build_graph(
-        self, vertices: int, k_value: int, edges: list[tuple[int, int, int]]
-    ) -> Graph: ...
+        dijkstra = DijkstraSP(grafo, 1, n, k)
+
+        return self.parse_exit(dijkstra.get_result_values())
 
     def parse_entry(
         self, text: str
     ) -> tuple[int, int, int, list[tuple[int, int, int]]]:
-        """Funcao que converte o texto de entrada em valores uteis
+        """
         Args:
-            entrada (str): Texto da entrada para ser formatado
-
+            text (str): O texto de entrada da questão
         Returns:
             tuple[int, int, int, list[int, int, int]]: Os dados compactados em uma tupla, sendo:
                 - Indice 0: A quantidade de vertices
@@ -77,3 +50,16 @@ class Solve:
             str: Texto a ser imprimido para a questao
         """
         return " ".join([str(i) for i in saida])
+
+    def build_graph(self, n, arestas):
+        grafo = EdgeWeightedDigraph(n + 1)
+
+        for a, b, c in arestas:
+            grafo.add_edge(DirectedEdge(a, b, c))
+
+        return grafo
+
+
+if __name__ == "__main__":
+    entrada = sys.stdin.read()
+    print(Solve().solve(entrada))
