@@ -25,9 +25,6 @@ class Graph(Protocol):
 
 
 class Solve:
-    def __init__(self, fila, armazenamentos) -> None:
-        """Inicializacao,"""
-
     def solve(self, entrada: str) -> str:
         """Função principal que resolve o problema, recebendo entrada e entregando saida
         Args:
@@ -63,8 +60,14 @@ class Solve:
                     - Indice 1: Vertice de entrada da aresta
                     - Indice 2: Preço da aresta
         """
-        lines = text.split("\n") # Quebra de linhas
-        n, m, k = [int(vlines[0].split(" ")
+        text = text.strip()
+        lines = text.split("\n")  # Quebra de linhas
+        n, m, k = (int(v) for v in lines[0].split(" "))
+        arestas = []
+        for i in range(1, m + 1):
+            a, b, c = lines[i].lstrip(" \n").split(" ")
+            arestas.append((int(a), int(b), int(c)))
+        return n, m, k, arestas
 
     def parse_exit(self, saida: list[int]) -> str:
         """Funcao que converte os resultados para o texto a ser imprimido, sem \\n
@@ -73,4 +76,4 @@ class Solve:
         Returns:
             str: Texto a ser imprimido para a questao
         """
-        ...
+        return " ".join([str(i) for i in saida])
