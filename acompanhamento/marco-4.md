@@ -48,7 +48,22 @@ Sofreu modificações significativas em relação à implementação original de
 - Foi criado o método get_result_values() para retornar os custos armazenados.
 
 
-## Testes com as instâncias
-
-
 ## Complexidade
+
+A complexidade do algoritmo está relacionada principalmente à quantidade de vértices, arestas e ao valor de K, que representa a quantidade de caminhos de menor custo desejados. Então, nesse caso:
+
+De maneira simplificada, a complexidade de tempo seria:
+
+**$O(V + E + KE\log(KE))$**
+
+- V: quantidade de vértices do grafo.
+- E: quantidade de arestas do grafo.
+- K: quantidade de rotas de menor custo que devem ser encontradas.
+
+Cada vértice pode ser processado até K vezes. Consequentemente, cada uma de suas arestas pode ser analisada até K vezes. As operações de inserção e remoção da fila de prioridade possuem custo logarítmico.
+
+Já a complexidade de espaço seria:
+
+**$O(V + E + KE)$**
+
+O espaço é utilizado pelo armazenamento do grafo, pelo vetor de contagem dos vértices, pela lista de resultados e pela fila de prioridade, que pode armazenar múltiplas possibilidades de caminhos.
