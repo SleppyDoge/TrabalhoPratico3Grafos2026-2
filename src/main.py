@@ -1,11 +1,142 @@
 import sys
-from pathlib import Path
+ 
+class EdgeWeightedDigraph:
+    def __init__(self, v=0, **kwargs):
+        self.V = v
+        self.E = 0
+        self.adj = [Bag() for _ in range(self.V)]
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "algs4"))
+        if 'file' in kwargs:
+            # init a digraph by a file input
+            in_file = kwargs['file']
+            self.V = int(in_file.readline())
+            self.adj = [Bag() for _ in range(self.V)]
+            E = int(in_file.readline())
+            for i in range(E):
+                v, w, weight = in_file.readline().split()
+                self.add_edge(DirectedEdge(int(v), int(w), float(weight)))
 
-from algs4.edge_weighted_digraph import EdgeWeightedDigraph
-from algs4.directed_edge import DirectedEdge
-from algs4.dijkstra_sp import DijkstraSP
+    def __str__(self):
+        s = "%d vertices, %d edges\n" % (self.V, self.E)
+        for i in range(self.V):
+            adjs = " ".join([str(x) for x in self.adj[i]])
+            s += "%d: %s\n" % (i, adjs)
+        return s
+
+    def add_edge(self, e):
+        self.adj[e.From()].add(e)
+        self.E += 1
+
+    def edges(self):
+        edges = []
+        for v in range(self.V):
+            for e in self.adj[v]:
+                edges.append(e)
+        return edges
+
+class MinPQ:
+
+    def __init__(self):
+        self.pq = []
+
+    def insert(self, v):
+        self.pq.append(v)
+        self.swim(len(self.pq) - 1)
+
+    def min(self):
+        return self.pq[0]
+
+    def del_min(self, ):
+        m = self.pq[0]
+        self.pq[0], self.pq[-1] = self.pq[-1], self.pq[0]
+        self.pq.pop()
+        self.sink(0)
+        return m
+
+    def is_empty(self, ):
+        return not self.pq
+
+    def size(self, ):
+        return len(self.pq)
+
+    def swim(self, k):
+        while k > 0 and self.pq[(k - 1) // 2] > self.pq[k]:
+            self.pq[k], self.pq[
+                (k - 1) // 2] = self.pq[(k - 1) // 2], self.pq[k]
+            k = (k - 1) // 2
+
+    def sink(self, k):
+        N = len(self.pq)
+
+        while 2 * k + 1 <= N - 1:
+            j = 2 * k + 1
+            if j < N - 1 and self.pq[j] > self.pq[j + 1]:
+                j += 1
+
+            if not self.pq[j] < self.pq[k]:
+                break
+
+            self.pq[k], self.pq[j] = self.pq[j], self.pq[k]
+            k = j
+
+
+class DirectedEdge:
+    def __init__(self, v, w, weight):
+        self.v = v
+        self.w = w
+        self.weight = weight
+
+    def __str__(self):
+        return "%d->%s %.5f" % (self.v, self.w, self.weight)
+
+    def __lt__(self, other):
+        return self.weight < other.weight
+
+    def __gt__(self, other):
+        return self.weight > other.weight
+
+    def From(self):
+        return self.v
+
+    def To(self):
+        return self.w
+
+
+class DijkstraSP:
+    def __init__(self, g, s, t, k):
+        self.count = [0] * g.V
+        self.resultados = []
+        self.pq = MinPQ()
+
+        self.pq.insert((0, s))
+
+        while not self.pq.is_empty():
+            custo, v = self.pq.del_min()
+
+            if self.count[v] >= k:
+                continue
+
+            self.count[v] += 1
+
+            if v == t:
+                self.resultados.append(custo)
+
+                if self.count[t] == k:
+                    break
+
+            self.relax(g, v, custo, k)
+
+    def relax(self, g, v, custo, k):
+        for e in g.adj[v]:
+            w = e.To()
+
+            if self.count[w] < k:
+                novo_custo = custo + e.weight
+                self.pq.insert((novo_custo, w))
+
+    def get_result_values(self):
+        return self.resultados
+
 
 
 class Solve:
