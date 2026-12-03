@@ -1,14 +1,59 @@
 import sys
- 
+import heapq
+from time import perf_counter
+
+
+class Node:
+    def __init__(self, item, next_node):
+        self.item = item
+        self.next = next_node
+
+
+class LinkIterator:
+    def __init__(self, current):
+        self.current = current
+
+    def __next__(self):
+        if self.current is None:
+            raise StopIteration()
+        else:
+            item = self.current.item
+            self.current = self.current.next
+            return item
+
+
+class Bag:
+    def __init__(self):
+        self.first = None
+        self.n = 0
+
+    def __str__(self):
+        return " ".join(str(i) for i in self)
+
+    def __iter__(self):
+        return LinkIterator(self.first)
+
+    def size(self):
+        return self.n
+
+    def is_empty(self):
+        return self.first is None
+
+    def add(self, item):
+        oldfirst = self.first
+        self.first = Node(item, oldfirst)
+        self.n += 1
+
+
 class EdgeWeightedDigraph:
     def __init__(self, v=0, **kwargs):
         self.V = v
         self.E = 0
         self.adj = [Bag() for _ in range(self.V)]
 
-        if 'file' in kwargs:
+        if "file" in kwargs:
             # init a digraph by a file input
-            in_file = kwargs['file']
+            in_file = kwargs["file"]
             self.V = int(in_file.readline())
             self.adj = [Bag() for _ in range(self.V)]
             E = int(in_file.readline())
@@ -33,51 +78,6 @@ class EdgeWeightedDigraph:
             for e in self.adj[v]:
                 edges.append(e)
         return edges
-
-class MinPQ:
-
-    def __init__(self):
-        self.pq = []
-
-    def insert(self, v):
-        self.pq.append(v)
-        self.swim(len(self.pq) - 1)
-
-    def min(self):
-        return self.pq[0]
-
-    def del_min(self, ):
-        m = self.pq[0]
-        self.pq[0], self.pq[-1] = self.pq[-1], self.pq[0]
-        self.pq.pop()
-        self.sink(0)
-        return m
-
-    def is_empty(self, ):
-        return not self.pq
-
-    def size(self, ):
-        return len(self.pq)
-
-    def swim(self, k):
-        while k > 0 and self.pq[(k - 1) // 2] > self.pq[k]:
-            self.pq[k], self.pq[
-                (k - 1) // 2] = self.pq[(k - 1) // 2], self.pq[k]
-            k = (k - 1) // 2
-
-    def sink(self, k):
-        N = len(self.pq)
-
-        while 2 * k + 1 <= N - 1:
-            j = 2 * k + 1
-            if j < N - 1 and self.pq[j] > self.pq[j + 1]:
-                j += 1
-
-            if not self.pq[j] < self.pq[k]:
-                break
-
-            self.pq[k], self.pq[j] = self.pq[j], self.pq[k]
-            k = j
 
 
 class DirectedEdge:
@@ -106,12 +106,12 @@ class DijkstraSP:
     def __init__(self, g, s, t, k):
         self.count = [0] * g.V
         self.resultados = []
-        self.pq = MinPQ()
+        self.pq = []
 
-        self.pq.insert((0, s))
+        heapq.heappush(self.pq, (0, s))
 
-        while not self.pq.is_empty():
-            custo, v = self.pq.del_min()
+        while len(self.pq) > 0:
+            custo, v = heapq.heappop(self.pq)
 
             if self.count[v] >= k:
                 continue
@@ -132,11 +132,10 @@ class DijkstraSP:
 
             if self.count[w] < k:
                 novo_custo = custo + e.weight
-                self.pq.insert((novo_custo, w))
+                heapq.heappush(self.pq, (novo_custo, w))
 
     def get_result_values(self):
         return self.resultados
-
 
 
 class Solve:

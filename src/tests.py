@@ -1,5 +1,6 @@
 import pathlib
 import unittest
+from time import perf_counter
 from main import Solve
 from auxiliar_codes.parameterized import parameterized
 
